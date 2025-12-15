@@ -1,0 +1,16 @@
+FROM python:3.9-slim as builder
+WORKDIR /app
+
+RUN pip install --no-cache-dir --target=/app/deps \
+    torch torchvision pillow --index-url https://download.pytorch.org/whl/cpu
+
+FROM python:3.9-slim
+WORKDIR /app
+
+COPY --from=builder /app/deps /usr/local/lib/python3.9/site-packages
+
+COPY model.pt .
+COPY inference.py .
+COPY test.jpg .   
+
+ENTRYPOINT ["python", "inference.py"]
